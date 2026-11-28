@@ -30,6 +30,8 @@ Two-agent economy (`results/figures/twoagent/threeway_comparison.csv`): with the
 
 Misspecification (`results/figures/misspecification/misspecification_table.csv`): an OLS Taylor rule with spread and leverage terms is fitted to 200 simulated episodes from each regime. The inflation coefficient comes out at 1.17 on Taylor-rule data, 0.28 on single-agent SAC data and 0.22 on two-agent SAC data (R² 0.56, 0.52, 0.60).
 
+The draft working paper in [`results/paper/working_paper.md`](results/paper/working_paper.md) gives the full argument, using the same tables and limits.
+
 ## Install
 
 Python 3.11 or newer.
