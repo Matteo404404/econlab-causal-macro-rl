@@ -15,3 +15,5 @@ build/
 data/
 *.zip
 *.npz
+results/models/
+results/logs/

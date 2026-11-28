@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "econlab-causal-macro-rl"
 version = "0.1.0"
-description = "Causal macro-finance simulator with learning central bank"
+description = "Macro-finance simulator where a SAC central bank is compared with a Taylor rule using counterfactuals and econometrics"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -14,9 +14,17 @@ authors = [
 ]
 dependencies = [
     "numpy>=1.26",
+    "pandas>=2.0",
+    "pyarrow>=14",
+    "scipy>=1.11",
+    "statsmodels>=0.14",
+    "matplotlib>=3.9",
     "gymnasium>=0.29",
     "stable-baselines3>=2.3",
 ]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
