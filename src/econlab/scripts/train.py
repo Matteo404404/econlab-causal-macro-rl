@@ -7,7 +7,7 @@ from econlab.rl.sb3_train import TrainingConfig, train
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Train an SB3 central-bank policy (SAC by default).")
     parser.add_argument("--algo", default="SAC", choices=["PPO", "A2C", "DQN", "SAC", "TD3"])
     parser.add_argument("--timesteps", type=int, default=300_000)
     parser.add_argument("--horizon", type=int, default=120)
