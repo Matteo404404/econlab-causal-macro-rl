@@ -3,158 +3,128 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+
 from econlab.core.parameters import ModelParameters
-from econlab.plots.macro import (
-    plot_monte_carlo_bands,
+from econlab.rl.sb3_train import CONTINUOUS_ALGOS, load_model, model_policy_fn
+from econlab.simulation.runner import (
+    Trajectory,
+    run_policy_episode,
+    run_random_episode,
+    run_taylor_episode,
+)
+from econlab.visualization.plots import (
+    plot_mc_bands,
     plot_reward_distribution,
-    plot_trajectory,
+    plot_single_episode,
 )
-from econlab.rl.sb3_train import TrainingConfig, load_model, model_policy_fn
-from econlab.simulation.monte_carlo import (
-    MonteCarloResult,
-    compare_results_table,
-    run_policy_monte_carlo,
-    run_taylor_monte_carlo,
-)
-from econlab.simulation.runner import run_policy_episode, run_taylor_episode
+
+FIGURES_DIR = Path("results/figures")
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Compare Taylor rule vs trained RL policies."
-    )
+def episode_stats(trajs: list[Trajectory], policy_name: str) -> dict:
+    rewards = [t.total_reward for t in trajs]
+    inflations = [s.inflation for t in trajs for s in t.states]
+    output_gaps = [s.output_gap for t in trajs for s in t.states]
+    params = ModelParameters()
+
+    return {
+        "policy": policy_name,
+        "n_episodes": len(trajs),
+        "mean_reward": round(float(np.mean(rewards)), 4),
+        "std_reward": round(float(np.std(rewards)), 4),
+        "p5_reward": round(float(np.percentile(rewards, 5)), 4),
+        "p95_reward": round(float(np.percentile(rewards, 95)), 4),
+        "inflation_rmse": round(
+            float(np.sqrt(np.mean([(i - params.inflation_target)**2 for i in inflations]))), 5
+        ),
+        "output_gap_rmse": round(float(np.sqrt(np.mean([g**2 for g in output_gaps]))), 5),
+        "mean_crisis_periods": round(float(np.mean([t.n_crisis_periods for t in trajs])), 2),
+        "crisis_episode_frac": round(
+            float(np.mean([1.0 if t.n_crisis_periods > 0 else 0.0 for t in trajs])), 2
+        ),
+        "peak_leverage": round(float(np.mean([t.peak_leverage for t in trajs])), 2),
+        "peak_spread": round(float(np.mean([t.peak_spread for t in trajs])), 4),
+    }
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
     parser.add_argument("--n-episodes", type=int, default=50)
     parser.add_argument("--horizon", type=int, default=120)
-    parser.add_argument("--run-name", type=str, default=None,
-                        help="Name of a trained RL run to load and compare. "
-                             "If not given, runs Taylor only + random baseline.")
-    parser.add_argument("--algo", type=str, default="PPO")
-    parser.add_argument("--plots", action="store_true",
-                        help="Show and save comparison plots.")
-    parser.add_argument("--plot-dir", type=str, default="results/figures")
+    parser.add_argument("--run-name", type=str, default=None)
+    parser.add_argument("--algo", type=str, default="SAC")
+    parser.add_argument("--plots", action="store_true")
+    parser.add_argument("--shock-mode", type=str, default="stochastic")
     return parser.parse_args()
 
 
-def main() -> None:
+def main():
     args = parse_args()
     params = ModelParameters()
-    plot_dir = Path(args.plot_dir)
+    n = args.n_episodes
+    h = args.horizon
+    shock_mode = args.shock_mode
 
-    print(f"\nRunning Monte Carlo: {args.n_episodes} episodes, horizon={args.horizon}")
+    print(f"\nRunning Monte Carlo: {n} episodes, horizon={h}, shocks={shock_mode}")
     print("-" * 55)
 
-    results: list[MonteCarloResult] = []
-    all_trajectories: dict[str, list] = {}
+    all_trajs: dict[str, list[Trajectory]] = {}
 
-    # --- Taylor rule ---
     print("Policy: Taylor Rule")
-    taylor_trajs = [
-        run_taylor_episode(params=params, horizon=args.horizon, seed=i)
-        for i in range(args.n_episodes)
+    all_trajs["Taylor Rule"] = [
+        run_taylor_episode(params=params, horizon=h, seed=i, shock_mode=shock_mode)
+        for i in range(n)
     ]
-    taylor_mc = run_taylor_monte_carlo(
-        n_episodes=args.n_episodes,
-        horizon=args.horizon,
-        params=params,
-    )
-    results.append(taylor_mc)
-    all_trajectories["Taylor Rule"] = taylor_trajs
 
-    # --- Random baseline ---
     print("Policy: Random")
-    from econlab.envs.cb_env import CentralBankEnv
-    import numpy as np
-
-    def random_policy(obs):
-        env_tmp = CentralBankEnv(params=params, horizon=args.horizon)
-        return env_tmp.action_space.sample()
-
-    random_mc = run_policy_monte_carlo(
-        policy_fn=random_policy,
-        policy_name="Random",
-        n_episodes=args.n_episodes,
-        horizon=args.horizon,
-        params=params,
-    )
-    random_trajs = [
-        run_policy_episode(policy_fn=random_policy, params=params,
-                           horizon=args.horizon, seed=i)
-        for i in range(args.n_episodes)
+    all_trajs["Random"] = [
+        run_random_episode(params=params, horizon=h, seed=i, shock_mode=shock_mode)
+        for i in range(n)
     ]
-    results.append(random_mc)
-    all_trajectories["Random"] = random_trajs
 
-    # --- Trained RL policy (if provided) ---
     if args.run_name:
-        print(f"Policy: {args.algo} ({args.run_name})")
+        label = f"{args.algo} ({args.run_name})"
+        print(f"Policy: {label}")
         model = load_model(args.run_name, algorithm=args.algo)
-        rl_fn = model_policy_fn(model)
-
-        rl_mc = run_policy_monte_carlo(
-            policy_fn=rl_fn,
-            policy_name=args.algo,
-            n_episodes=args.n_episodes,
-            horizon=args.horizon,
-            params=params,
-        )
-        rl_trajs = [
+        policy_fn = model_policy_fn(model)
+        continuous = args.algo in CONTINUOUS_ALGOS
+        all_trajs[label] = [
             run_policy_episode(
-                policy_fn=rl_fn, params=params,
-                horizon=args.horizon, seed=i
+                policy_fn=policy_fn, params=params, horizon=h,
+                seed=i, shock_mode=shock_mode, continuous=continuous,
             )
-            for i in range(args.n_episodes)
+            for i in range(n)
         ]
-        results.append(rl_mc)
-        all_trajectories[args.algo] = rl_trajs
 
-    # --- Print comparison table ---
+    rows = [episode_stats(trajs, name) for name, trajs in all_trajs.items()]
+    df = pd.DataFrame(rows).set_index("policy")
+
     print("\n" + "=" * 55)
     print("POLICY COMPARISON TABLE")
     print("=" * 55)
-    df = compare_results_table(results)
     print(df.to_string())
-    print()
 
-    # --- Save table to CSV ---
-    table_path = plot_dir / "policy_comparison.csv"
-    table_path.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(table_path)
-    print(f"Table saved: {table_path}")
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    csv_path = FIGURES_DIR / "policy_comparison.csv"
+    df.to_csv(csv_path)
+    print(f"\nTable saved: {csv_path}")
 
-    # --- Plots ---
     if args.plots:
-        # Single Taylor episode trajectory
-        plot_trajectory(
-            taylor_trajs[0],
-            title="Taylor Rule — Single Episode",
-            save_path=plot_dir / "taylor_single_episode.png",
-        )
+        taylor_trajs = all_trajs["Taylor Rule"]
+        plot_single_episode(taylor_trajs[0], save_path=FIGURES_DIR / "taylor_single_episode.png")
 
-        # Monte Carlo bands for inflation
-        plot_monte_carlo_bands(
-            all_trajectories,
-            variable="inflation",
-            title="Inflation: Policy Comparison (Monte Carlo Bands)",
-            save_path=plot_dir / "mc_inflation_bands.png",
-        )
+        for var in ["inflation", "output_gap"]:
+            plot_mc_bands(
+                trajs_by_policy=all_trajs,
+                variable=var,
+                save_path=FIGURES_DIR / f"mc_{var}_bands.png",
+            )
 
-        # Monte Carlo bands for output gap
-        plot_monte_carlo_bands(
-            all_trajectories,
-            variable="output_gap",
-            title="Output Gap: Policy Comparison (Monte Carlo Bands)",
-            save_path=plot_dir / "mc_output_gap_bands.png",
-        )
-
-        # Reward distribution boxplot
-        reward_series = {
-            name: [t.total_reward for t in trajs]
-            for name, trajs in all_trajectories.items()
-        }
         plot_reward_distribution(
-            reward_series,
-            title="Total Reward Distribution by Policy",
-            save_path=plot_dir / "reward_distribution.png",
+            trajs_by_policy=all_trajs,
+            save_path=FIGURES_DIR / "reward_distribution.png",
         )
 
 

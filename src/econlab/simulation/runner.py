@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -13,116 +14,102 @@ from econlab.policy.taylor import TaylorRule
 
 @dataclass
 class Trajectory:
-    """
-    Stores the full time series produced by one episode.
-    Each list has length equal to the number of steps taken.
-    """
-
-    inflation: list[float] = field(default_factory=list)
-    output_gap: list[float] = field(default_factory=list)
-    unemployment: list[float] = field(default_factory=list)
-    credit_growth: list[float] = field(default_factory=list)
-    credit_spread: list[float] = field(default_factory=list)
-    bank_leverage: list[float] = field(default_factory=list)
-    default_rate: list[float] = field(default_factory=list)
-    asset_price_gap: list[float] = field(default_factory=list)
-    policy_rate: list[float] = field(default_factory=list)
-    reward: list[float] = field(default_factory=list)
-
-    def append_state(self, state: MacroState, reward: float) -> None:
-        self.inflation.append(state.inflation)
-        self.output_gap.append(state.output_gap)
-        self.unemployment.append(state.unemployment)
-        self.credit_growth.append(state.credit_growth)
-        self.credit_spread.append(state.credit_spread)
-        self.bank_leverage.append(state.bank_leverage)
-        self.default_rate.append(state.default_rate)
-        self.asset_price_gap.append(state.asset_price_gap)
-        self.policy_rate.append(state.policy_rate)
-        self.reward.append(reward)
+    states: list[MacroState] = field(default_factory=list)
+    actions: list[float] = field(default_factory=list)
+    rewards: list[float] = field(default_factory=list)
 
     def to_dataframe(self) -> pd.DataFrame:
-        return pd.DataFrame(
-            {
-                "inflation": self.inflation,
-                "output_gap": self.output_gap,
-                "unemployment": self.unemployment,
-                "credit_growth": self.credit_growth,
-                "credit_spread": self.credit_spread,
-                "bank_leverage": self.bank_leverage,
-                "default_rate": self.default_rate,
-                "asset_price_gap": self.asset_price_gap,
-                "policy_rate": self.policy_rate,
-                "reward": self.reward,
+        rows = []
+        for i, s in enumerate(self.states):
+            row = {
+                "inflation": s.inflation,
+                "output_gap": s.output_gap,
+                "unemployment": s.unemployment,
+                "credit_growth": s.credit_growth,
+                "credit_spread": s.credit_spread,
+                "bank_leverage": s.bank_leverage,
+                "default_rate": s.default_rate,
+                "asset_price_gap": s.asset_price_gap,
+                "policy_rate": s.policy_rate,
+                "action": self.actions[i] if i < len(self.actions) else np.nan,
+                "reward": self.rewards[i] if i < len(self.rewards) else np.nan,
             }
-        )
+            rows.append(row)
+        return pd.DataFrame(rows)
 
     @property
     def total_reward(self) -> float:
-        return float(np.sum(self.reward))
+        return sum(self.rewards)
 
     @property
-    def mean_reward(self) -> float:
-        return float(np.mean(self.reward))
-
-    @property
-    def inflation_rmse(self) -> float:
-        """Root mean squared deviation of inflation from the 2% target."""
-        arr = np.array(self.inflation)
-        return float(np.sqrt(np.mean((arr - 0.02) ** 2)))
-
-    @property
-    def output_gap_rmse(self) -> float:
-        arr = np.array(self.output_gap)
-        return float(np.sqrt(np.mean(arr**2)))
-
-    @property
-    def crisis_count(self) -> int:
-        """
-        Number of periods where the default rate exceeds 8%.
-        This is a rough proxy for financial stress episodes.
-        """
-        return int(np.sum(np.array(self.default_rate) > 0.08))
+    def n_crisis_periods(self) -> int:
+        return sum(1 for s in self.states if s.default_rate > 0.08)
 
     @property
     def peak_leverage(self) -> float:
-        return float(np.max(self.bank_leverage))
+        return max((s.bank_leverage for s in self.states), default=0.0)
 
     @property
     def peak_spread(self) -> float:
-        return float(np.max(self.credit_spread))
+        return max((s.credit_spread for s in self.states), default=0.0)
 
 
 def run_taylor_episode(
     params: ModelParameters | None = None,
     horizon: int = 120,
     seed: int = 0,
-    rule: TaylorRule | None = None,
+    shock_mode: str = "stochastic",
 ) -> Trajectory:
-    """
-    Run a single episode under the Taylor rule.
-    Returns the full trajectory.
-    """
     params = params or ModelParameters()
-    rule = rule or TaylorRule()
-    env = CentralBankEnv(params=params, horizon=horizon)
+    env = CentralBankEnv(
+        params=params, horizon=horizon,
+        shock_mode=shock_mode, use_discrete=True
+    )
+    obs, _ = env.reset(seed=seed)
+    rule = TaylorRule()
 
-    _, _ = env.reset(seed=seed)
     traj = Trajectory()
-    done = False
+    traj.states.append(env.state)
 
-    while not done:
-        assert env.state is not None
-        next_rate = rule(env.state, params)
+    for _ in range(horizon):
+        rate = rule(env.state, params)
+        # Map continuous rate to nearest discrete grid action
+        action = int(np.argmin(np.abs(env.rate_grid - rate)))
+        obs, reward, _, truncated, _ = env.step(action)
+        traj.actions.append(env.state.policy_rate)
+        traj.rewards.append(reward)
+        traj.states.append(env.state)
+        if truncated:
+            break
 
-        action = min(
-            range(len(env.rate_grid)),
-            key=lambda i: abs(float(env.rate_grid[i]) - next_rate),
-        )
+    return traj
 
-        obs, reward, terminated, truncated, _ = env.step(action)
-        traj.append_state(env.state, reward)
-        done = terminated or truncated
+
+def run_random_episode(
+    params: ModelParameters | None = None,
+    horizon: int = 120,
+    seed: int = 0,
+    shock_mode: str = "stochastic",
+) -> Trajectory:
+    params = params or ModelParameters()
+    env = CentralBankEnv(
+        params=params, horizon=horizon,
+        shock_mode=shock_mode, use_discrete=True
+    )
+    obs, _ = env.reset(seed=seed)
+    rng = np.random.default_rng(seed)
+
+    traj = Trajectory()
+    traj.states.append(env.state)
+
+    for _ in range(horizon):
+        action = int(rng.integers(0, env.action_space.n))
+        obs, reward, _, truncated, _ = env.step(action)
+        traj.actions.append(env.state.policy_rate)
+        traj.rewards.append(reward)
+        traj.states.append(env.state)
+        if truncated:
+            break
 
     return traj
 
@@ -132,25 +119,32 @@ def run_policy_episode(
     params: ModelParameters | None = None,
     horizon: int = 120,
     seed: int = 0,
+    shock_mode: str = "stochastic",
+    continuous: bool = False,
 ) -> Trajectory:
     """
-    Run a single episode under an arbitrary policy function.
-
-    policy_fn: callable(observation: np.ndarray) -> int
-        Takes the raw obs vector, returns an action index.
+    Run one episode with a trained policy function.
+    policy_fn: callable(obs) -> action
+    continuous: if True, env uses continuous action space (SAC/TD3)
     """
     params = params or ModelParameters()
-    env = CentralBankEnv(params=params, horizon=horizon)
-
+    env = CentralBankEnv(
+        params=params, horizon=horizon,
+        shock_mode=shock_mode,
+        use_discrete=not continuous,
+    )
     obs, _ = env.reset(seed=seed)
-    traj = Trajectory()
-    done = False
 
-    while not done:
+    traj = Trajectory()
+    traj.states.append(env.state)
+
+    for _ in range(horizon):
         action = policy_fn(obs)
-        obs, reward, terminated, truncated, _ = env.step(action)
-        assert env.state is not None
-        traj.append_state(env.state, reward)
-        done = terminated or truncated
+        obs, reward, _, truncated, _ = env.step(action)
+        traj.actions.append(env.state.policy_rate)
+        traj.rewards.append(reward)
+        traj.states.append(env.state)
+        if truncated:
+            break
 
     return traj

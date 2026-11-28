@@ -19,7 +19,7 @@ from econlab.econometrics.regime_analysis import (
     plot_regime_means,
 )
 from econlab.econometrics.var import fit_var, plot_var_irf
-from econlab.rl.sb3_train import load_model, model_policy_fn
+from econlab.rl.sb3_train import CONTINUOUS_ALGOS, load_model, model_policy_fn
 from econlab.simulation.runner import run_policy_episode, run_taylor_episode
 from econlab.policy.taylor import TaylorRule
 
@@ -81,7 +81,8 @@ def main() -> None:
         rl_trajs = [
             run_policy_episode(
                 policy_fn=rl_fn, params=params,
-                horizon=args.horizon, seed=i
+                horizon=args.horizon, seed=i,
+                continuous=args.algo in CONTINUOUS_ALGOS,
             )
             for i in range(args.n_episodes)
         ]
