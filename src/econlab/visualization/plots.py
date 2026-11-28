@@ -141,7 +141,7 @@ def plot_reward_distribution(
     data = [[t.total_reward for t in trajs_by_policy[p]] for p in policies]
     colors = [PALETTE[i % len(PALETTE)] for i in range(len(policies))]
 
-    bp = ax.boxplot(data, patch_artist=True, labels=policies,
+    bp = ax.boxplot(data, patch_artist=True, tick_labels=policies,
                     medianprops=dict(color="black", lw=2))
     for patch, color in zip(bp["boxes"], colors):
         patch.set_facecolor(color)

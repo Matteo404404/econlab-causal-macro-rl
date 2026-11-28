@@ -32,7 +32,7 @@ def run_random_episode() -> None:
 
 def run_taylor_episode() -> None:
     params = ModelParameters()
-    env = CentralBankEnv(params=params)
+    env = CentralBankEnv(params=params, use_discrete=True)
     rule = TaylorRule()
 
     obs, info = env.reset(seed=42)

@@ -140,5 +140,4 @@ def plot_regime_means(
         plt.savefig(save_path, dpi=150, bbox_inches="tight")
         print(f"Saved: {save_path}")
 
-    plt.show()
     plt.close()
