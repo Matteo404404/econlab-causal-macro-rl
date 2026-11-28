@@ -98,3 +98,7 @@ tests/
 - The counterfactual pairs share all shocks, so the paired differences are nearly deterministic. The very large t-statistics in `att_table.csv` reflect that design rather than strong evidence.
 - In the misspecification table, "true value" and "bias" refer to the Taylor rule's coefficients (1.5 and 0.5), not to the SAC policy, which has no linear form.
 - PPO, A2C and DQN are trained with `VecNormalize`, but its statistics are not saved, so `compare_policies` evaluates those models on unnormalised observations. Only SAC results are reported here.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
