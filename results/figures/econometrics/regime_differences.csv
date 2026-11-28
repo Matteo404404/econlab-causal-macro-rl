@@ -1,6 +1,6 @@
 outcome,policy,baseline,coef,std_err,p_value,n_obs,significant_90
-inflation,PPO,Taylor Rule,0.009122,6.8e-05,0.0,24000,True
-output_gap,PPO,Taylor Rule,0.012409,0.000144,0.0,24000,True
-credit_spread,PPO,Taylor Rule,-0.004804,0.000258,0.0,24000,True
-default_rate,PPO,Taylor Rule,-0.000871,0.000161,0.0,24000,True
-bank_leverage,PPO,Taylor Rule,0.144117,0.006955,0.0,24000,True
+inflation,SAC,Taylor Rule,0.004125,5.9e-05,0.0,24200,True
+output_gap,SAC,Taylor Rule,0.005614,0.000133,0.0,24200,True
+credit_spread,SAC,Taylor Rule,-0.002178,0.000255,0.0,24200,True
+default_rate,SAC,Taylor Rule,-0.0004,0.000159,0.0118,24200,True
+bank_leverage,SAC,Taylor Rule,0.047951,0.00693,0.0,24200,True

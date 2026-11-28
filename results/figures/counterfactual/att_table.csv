@@ -1,0 +1,7 @@
+variable,ATT,std_err,t_stat,p_value,significant_95,n_runs
+inflation,0.00454,1.5e-05,295.308,0.0,True,200
+output_gap,0.0062,2.1e-05,295.359,0.0,True,200
+credit_spread,-0.002428,8e-06,-295.413,0.0,True,200
+default_rate,-0.000456,2e-06,-294.917,0.0,True,200
+policy_rate,-0.010222,3.5e-05,-294.13,0.0,True,200
+bank_leverage,0.056916,0.000693,81.925,0.0,True,200
