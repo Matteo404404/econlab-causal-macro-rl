@@ -2,6 +2,9 @@
 
 A small macro-finance simulator in which a central bank sets the policy rate with Soft Actor-Critic (SAC). The learned policy is compared with a Taylor rule through Monte Carlo runs, paired counterfactuals and standard econometrics (VAR, local projections, OLS Taylor-rule fits).
 
+![Pipeline from the simulated economy to SAC and Taylor-rule policies, three evaluations and the reported results](docs/diagram.png)
+*How it works, as of 17 Dec 2026. Source: [docs/diagram.html](docs/diagram.html).*
+
 ## What is in it
 
 - A stylized reduced-form model with nine state variables: inflation, output gap, unemployment, credit growth, credit spread, bank leverage, default rate, asset-price gap and policy rate. Each period adds Gaussian noise; in `stochastic` mode rare structured shocks (financial crisis, credit crunch, stagflation, demand, productivity) are also drawn.

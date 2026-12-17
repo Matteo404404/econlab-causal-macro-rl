@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EconLab: learning central bank vs Taylor rule</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f1f0ec;
+      --color-ink:    #111216;
+      --font-sans:    'Bricolage Grotesque', system-ui, sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>EconLab: learning central bank vs Taylor rule</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="econlab-causal-macro-rl-diagram-title econlab-causal-macro-rl-diagram-desc">
+        <title id="econlab-causal-macro-rl-diagram-title">EconLab: learning central bank vs Taylor rule</title>
+        <desc id="econlab-causal-macro-rl-diagram-desc">A simulated macro-finance economy is run under a SAC central bank and a Taylor rule, compared by Monte Carlo runs, paired counterfactuals and a two-agent economy; the README reports SAC with a better mean reward and the effects of switching.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#63646c"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2b3fff"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2bb8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f1f0ec"/>
+        <text x="40" y="52" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">QUESTION</text>
+        <text x="40" y="80" fill="#111216" font-size="14" font-weight="500" font-family="'Bricolage Grotesque', system-ui, sans-serif">Can a learning central bank beat a Taylor rule in a simulated economy?</text>
+<path d="M 240,344 H 256 Q 264,344 264,336 V 272 Q 264,264 272,264 H 288" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 240,376 H 256 Q 264,376 264,384 V 448 Q 264,456 272,456 H 288" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 488,264 H 504 Q 512,264 512,272 V 336 Q 512,344 520,344 H 536" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 488,456 H 504 Q 512,456 512,448 V 384 Q 512,376 520,376 H 536" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="816" y1="220" x2="864" y2="220" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="816" y1="360" x2="864" y2="360" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="816" y1="500" x2="864" y2="500" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="40" y="320" width="200" height="80" rx="6" fill="#f1f0ec"/>
+<rect x="40" y="320" width="200" height="80" rx="6" fill="rgba(99,100,108,0.10)" stroke="#5a5b63" stroke-width="1"/>
+<rect x="48" y="326" width="28" height="12" rx="2" fill="transparent" stroke="rgba(90,91,99,0.40)" stroke-width="0.8"/><text x="62" y="335" fill="#5a5b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ENV</text>
+<text x="140" y="359" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Simulated economy</text>
+<text x="140" y="375" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">9 state variables</text>
+<text x="140" y="389" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Gaussian noise + rare shocks</text>
+<rect x="288" y="224" width="200" height="80" rx="6" fill="#f1f0ec"/>
+<rect x="288" y="224" width="200" height="80" rx="6" fill="#ffffff" stroke="#111216" stroke-width="1"/>
+<rect x="296" y="230" width="40" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.40)" stroke-width="0.8"/><text x="316" y="239" fill="#111216" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">METHOD</text>
+<text x="388" y="263" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">SAC central bank</text>
+<text x="388" y="279" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sets the policy rate</text>
+<text x="388" y="293" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">200k + 200k steps</text>
+<rect x="288" y="416" width="200" height="80" rx="6" fill="#f1f0ec"/>
+<rect x="288" y="416" width="200" height="80" rx="6" fill="#ffffff" stroke="#111216" stroke-width="1"/>
+<rect x="296" y="422" width="52" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.40)" stroke-width="0.8"/><text x="322" y="431" fill="#111216" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BASELINE</text>
+<text x="388" y="455" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Taylor rule</text>
+<text x="388" y="471" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1.5 × inflation gap</text>
+<text x="388" y="485" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0.5 × output gap</text>
+<rect x="536" y="152" width="280" height="416" rx="6" fill="#f1f0ec"/>
+<rect x="536" y="152" width="280" height="416" rx="6" fill="#ffffff" stroke="#111216" stroke-width="1"/>
+<rect x="544" y="158" width="32" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.40)" stroke-width="0.8"/><text x="560" y="167" fill="#111216" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EVAL</text>
+<text x="676" y="210" fill="#111216" font-size="14" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Monte Carlo comparison</text>
+<text x="676" y="228" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">50 episodes × 120 periods</text>
+<text x="676" y="242" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">stochastic shocks</text>
+<line x1="552" y1="288" x2="800" y2="288" stroke="rgba(17,18,22,0.14)" stroke-width="0.8"/>
+<text x="676" y="350" fill="#111216" font-size="14" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Paired counterfactual</text>
+<text x="676" y="368" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">200 runs with the same shocks</text>
+<text x="676" y="382" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">stress at t=30, switch at t=40</text>
+<line x1="552" y1="432" x2="800" y2="432" stroke="rgba(17,18,22,0.14)" stroke-width="0.8"/>
+<text x="676" y="490" fill="#111216" font-size="14" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Two-agent economy</text>
+<text x="676" y="508" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">rule-based bank sets leverage</text>
+<text x="676" y="522" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SAC trained 300k steps</text>
+<rect x="864" y="152" width="376" height="416" rx="6" fill="#f1f0ec"/>
+<rect x="864" y="152" width="376" height="416" rx="6" fill="rgba(43,63,255,0.08)" stroke="#2b3fff" stroke-width="1"/>
+<rect x="872" y="158" width="40" height="12" rx="2" fill="transparent" stroke="rgba(43,63,255,0.50)" stroke-width="0.8"/><text x="892" y="167" fill="#2b3fff" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ANSWER</text>
+<text x="1052" y="196" fill="#111216" font-size="14" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">SAC scores better than the Taylor rule</text>
+<text x="1052" y="214" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">mean reward −15.20 vs −20.85</text>
+<text x="1052" y="228" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">inflation RMSE 0.00507 vs 0.00572</text>
+<text x="1052" y="242" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">output-gap RMSE 0.01187 vs 0.01444</text>
+<text x="1052" y="256" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">(Taylor rate snapped to a 10-point grid)</text>
+<line x1="880" y1="288" x2="1224" y2="288" stroke="rgba(43,63,255,0.30)" stroke-width="0.8"/>
+<text x="1052" y="343" fill="#111216" font-size="14" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Switching Taylor → SAC (periods 40–120)</text>
+<text x="1052" y="361" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">policy rate −1.02 pp · credit spread −0.24 pp</text>
+<text x="1052" y="375" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">default rate −0.05 pp</text>
+<text x="1052" y="389" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">output gap +0.62 pp · inflation +0.45 pp</text>
+<line x1="880" y1="432" x2="1224" y2="432" stroke="rgba(43,63,255,0.30)" stroke-width="0.8"/>
+<text x="1052" y="490" fill="#111216" font-size="14" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">With an endogenous bank</text>
+<text x="1052" y="508" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SAC reward −19.59 vs −20.85 (Taylor)</text>
+<text x="1052" y="522" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bank leverage std 0.211 vs 0.555</text>
+<line x1="40" y1="648" x2="1240" y2="648" stroke="rgba(17,18,22,0.10)" stroke-width="0.8"/>
+<text x="40" y="668" fill="#63646c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect x="120" y="658" width="14" height="10" rx="2" fill="rgba(99,100,108,0.10)" stroke="#5a5b63" stroke-width="1"/>
+<text x="140" y="667" fill="#63646c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Data / environment</text>
+<rect x="264" y="658" width="14" height="10" rx="2" fill="#ffffff" stroke="#111216" stroke-width="1"/>
+<text x="284" y="667" fill="#63646c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Method, baseline, evaluation</text>
+<rect x="456" y="658" width="14" height="10" rx="2" fill="rgba(43,63,255,0.08)" stroke="#2b3fff" stroke-width="1"/>
+<text x="476" y="667" fill="#63646c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Answer the README reports</text>
+<text x="1240" y="667" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">As of 17 Dec 2026 · numbers as written in README.md</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
